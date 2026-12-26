@@ -16,7 +16,7 @@ concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       AUTHOR: ChristofKaufmann
       TAG: ${{ github.ref_name }}
@@ -80,10 +80,18 @@ jobs:
           # ContentDB checks the zip file in the background; wait for the result
           task=$(jq -r '.task' <<< "$response")
           case $task in http*) ;; *) task=$CONTENTDB_URL$task ;; esac
+          last=
           for _ in $(seq 60); do
-            sleep "${POLL_SECONDS:-5}"
-            result=$(curl -sS --max-time 30 -H "Accept: application/json" "$task") || continue
-            case $(jq -r '.status' <<< "$result" 2> /dev/null) in
+            sleep "${POLL_SECONDS:-10}"
+            result=$(curl -sS --max-time 30 -w '\n%{http_code}' -H "Accept: application/json" "$task") || continue
+            code=${result##*$'\n'}
+            result=${result%$'\n'*}
+            status=$(jq -r '.status' <<< "$result" 2> /dev/null) || status="no JSON: $(head -c 200 <<< "$result" | tr '\n' ' ')"
+            if [ "$code $status" != "$last" ]; then
+              last="$code $status"
+              echo "$(date -u +%T) HTTP $last"
+            fi
+            case $status in
               SUCCESS)
                 echo "Published: $CONTENTDB_URL/packages/$AUTHOR/$MOD/"
                 exit 0 ;;
@@ -92,5 +100,6 @@ jobs:
                 exit 1 ;;
             esac
           done
-          echo "::error::No result from ContentDB after 5 minutes, see $task"
+          # do not run the workflow again in this case: the release exists on ContentDB
+          echo "::error::No result from ContentDB after 10 minutes. The release may still be accepted, see $CONTENTDB_URL/packages/$AUTHOR/$MOD/ and $task"
           exit 1
