@@ -1,0 +1,12 @@
+# Editor and OS files
+*~
+*.swp
+*.swo
+.*.kate-swp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Luanti / Minetest runtime files
+debug.txt

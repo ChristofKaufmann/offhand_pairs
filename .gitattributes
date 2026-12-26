@@ -1,0 +1,6 @@
+# Files not included in release archives (git archive, ContentDB releases)
+.gitattributes export-ignore
+.gitignore export-ignore
+AGENTS.md export-ignore
+screenshots/ export-ignore
+tests/ export-ignore
