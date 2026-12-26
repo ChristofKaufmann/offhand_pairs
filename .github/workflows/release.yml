@@ -1,0 +1,96 @@
+# Publishes a version when a tag such as v1.2.3 is pushed: a GitHub release with
+# the notes from CHANGELOG.md and a release on ContentDB.
+# Needs the repository secret CONTENTDB_TOKEN (an API token from ContentDB).
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write # to create the GitHub release
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AUTHOR: ChristofKaufmann
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare release notes and zip file
+        run: |
+          version=${TAG#v}
+          mod=$(sed -n 's/^name *= *//p' mod.conf)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "MOD=$mod" >> "$GITHUB_ENV"
+          # the section "## 1.2.3 – 2027-01-15" up to the next version, without
+          # its heading and without blank lines at the start and the end
+          awk -v version="$version" '
+            /^## / { found = ($2 == version); next }
+            found && (NF || started) { started = 1; text = text $0 "\n" }
+            END { sub(/\n+$/, "", text); if (text != "") print text }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::CHANGELOG.md has no section '## $version – <date>'"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+          # leaves out the files marked export-ignore in .gitattributes
+          git archive --format=zip --prefix="$mod/" -o "$RUNNER_TEMP/$mod-$version.zip" HEAD
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # exists already if the workflow is run again after an error on ContentDB
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "The GitHub release $TAG exists already."
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/$MOD-$VERSION.zip" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+      - name: Publish on ContentDB
+        env:
+          CONTENTDB_TOKEN: ${{ secrets.CONTENTDB_TOKEN }}
+          CONTENTDB_URL: https://content.luanti.org
+        run: |
+          if [ -z "$CONTENTDB_TOKEN" ]; then
+            echo "::error::The repository secret CONTENTDB_TOKEN is not set"
+            exit 1
+          fi
+          response=$(curl -sS --max-time 120 -H "Authorization: Bearer $CONTENTDB_TOKEN" \
+            --form-string "name=$VERSION" --form-string "title=$VERSION" \
+            --form-string "commit=$(git rev-parse HEAD)" \
+            -F "release_notes=<$RUNNER_TEMP/notes.md" \
+            -F "file=@$RUNNER_TEMP/$MOD-$VERSION.zip;type=application/zip" \
+            "$CONTENTDB_URL/api/packages/$AUTHOR/$MOD/releases/new/")
+          if [ "$(jq -r '.success' <<< "$response" 2> /dev/null)" != true ]; then
+            echo "::error::ContentDB refused the release: $(head -c 500 <<< "$response" | tr '\n' ' ')"
+            exit 1
+          fi
+          # ContentDB checks the zip file in the background; wait for the result
+          task=$(jq -r '.task' <<< "$response")
+          case $task in http*) ;; *) task=$CONTENTDB_URL$task ;; esac
+          for _ in $(seq 60); do
+            sleep "${POLL_SECONDS:-5}"
+            result=$(curl -sS --max-time 30 -H "Accept: application/json" "$task") || continue
+            case $(jq -r '.status' <<< "$result" 2> /dev/null) in
+              SUCCESS)
+                echo "Published: $CONTENTDB_URL/packages/$AUTHOR/$MOD/"
+                exit 0 ;;
+              FAILURE)
+                echo "::error::ContentDB rejected the zip file: $(jq -r '.error' <<< "$result")"
+                exit 1 ;;
+            esac
+          done
+          echo "::error::No result from ContentDB after 5 minutes, see $task"
+          exit 1

@@ -38,5 +38,5 @@ Notes for agents working on this mod. README.md is an overview for players, CONT
 
 ## Conventions
 
-- User-facing changes go into `CHANGELOG.md` under `## Unreleased`, briefly and from the player's view (details belong in CONTRIBUTING.md, background in this file). README.md stays short and non-technical: an overview for players. For a release, rename the heading to the version and date (`## 1.0.0 – 2027-01-15`) and tag the commit `v1.0.0`.
+- User-facing changes go into `CHANGELOG.md` under `## Unreleased`, briefly and from the player's view (details belong in CONTRIBUTING.md, background in this file). README.md stays short and non-technical: an overview for players. For a release, rename the heading to the version and date (`## 1.0.0 – 2027-01-15`) and tag the commit `v1.0.0`. Pushing the tag starts `.github/workflows/release.yml`, which creates a GitHub release with that changelog section and publishes the version on ContentDB (repository secret `CONTENTDB_TOKEN`). The workflow is the same file in all of the author's mods.
 - `author` in `mod.conf` is the ContentDB username, `ChristofKaufmann`.
