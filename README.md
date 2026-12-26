@@ -1,6 +1,6 @@
 # Offhand Pairs
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Luanti 5.4+](https://img.shields.io/badge/Luanti-5.4%2B-informational) ![Games: Mineclonia, VoxeLibre](https://img.shields.io/badge/games-Mineclonia%20%7C%20VoxeLibre-green)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Luanti 5.4+](https://img.shields.io/badge/Luanti-5.4%2B-informational)](https://www.luanti.org/) [![Games: Mineclonia, VoxeLibre](https://img.shields.io/badge/games-Mineclonia%20%7C%20VoxeLibre-green)](https://content.luanti.org/packages/?type=game)
 
 A Luanti mod for Mineclonia and VoxeLibre that adds a second offhand slot. Odd hotbar slots (1, 3, 5, 7, 9) go with the first offhand item, even slots (2, 4, 6, 8) with the second one, so the offhand item changes with the hotbar slot you select. For example, put a pickaxe in slot 1 and torches in the first offhand slot, a sword in slot 2 and a shield in the second offhand slot: selecting the pickaxe gives you the torches, selecting the sword the shield.
 
