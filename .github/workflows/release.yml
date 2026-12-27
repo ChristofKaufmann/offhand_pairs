@@ -77,26 +77,28 @@ jobs:
             echo "::error::ContentDB refused the release: $(head -c 500 <<< "$response" | tr '\n' ' ')"
             exit 1
           fi
-          # ContentDB checks the zip file in the background and lists the release
-          # once it is accepted. The page of the task (/tasks/...) would tell more,
-          # but its bot protection blocks GitHub's servers.
+          # ContentDB checks the zip file in the background and stores its checksum
+          # when it accepts the release. The page of the task (/tasks/...) would tell
+          # more, but its bot protection blocks GitHub's servers. With the
+          # token, the answer is not cached; otherwise it can be 5 minutes old.
           id=$(jq -r '.release.id' <<< "$response")
           last=
-          for _ in $(seq 12); do
+          for _ in $(seq 30); do
             sleep "${POLL_SECONDS:-10}"
             result=$(curl -sS --max-time 30 -w '\n%{http_code}' -H "Accept: application/json" \
-              "$CONTENTDB_URL/api/packages/$AUTHOR/$MOD/releases/") || continue
+              -H "Authorization: Bearer $CONTENTDB_TOKEN" \
+              "$CONTENTDB_URL/api/packages/$AUTHOR/$MOD/releases/$id/") || continue
             code=${result##*$'\n'}
             result=${result%$'\n'*}
-            listed=$(jq --argjson id "$id" 'any(.[]; .id == $id)' <<< "$result" 2> /dev/null) || listed="no JSON: $(head -c 200 <<< "$result" | tr '\n' ' ')"
-            if [ "$code $listed" != "$last" ]; then
-              last="$code $listed"
-              echo "$(date -u +%T) HTTP $code, release $id listed: $listed"
+            accepted=$(jq '.sha256 != null' <<< "$result" 2> /dev/null) || accepted="no JSON: $(head -c 200 <<< "$result" | tr '\n' ' ')"
+            if [ "$code $accepted" != "$last" ]; then
+              last="$code $accepted"
+              echo "$(date -u +%T) HTTP $code, release $id accepted: $accepted"
             fi
-            if [ "$listed" = true ]; then
+            if [ "$accepted" = true ]; then
               echo "Published: $CONTENTDB_URL/packages/$AUTHOR/$MOD/"
               exit 0
             fi
           done
-          echo "::error::Release $id is not listed on ContentDB after 2 minutes. If the zip file was rejected, the reason is in your notifications on ContentDB. See $CONTENTDB_URL/packages/$AUTHOR/$MOD/releases/"
+          echo "::error::ContentDB has not accepted release $id after 5 minutes. If the zip file was rejected, the reason is in your notifications on ContentDB. See $CONTENTDB_URL/packages/$AUTHOR/$MOD/releases/"
           exit 1
