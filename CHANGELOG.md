@@ -11,4 +11,4 @@ First release.
 - If only one of the two slots holds an item, it stays in use whichever hotbar slot is selected.
 - Works in survival and creative mode, including the inventory page of the creative inventory.
 - Both offhand items are dropped on death, unless the game keeps the inventory.
-- German translation.
+- Translated into Chinese (simplified and traditional), Dutch, French, German, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Spanish and Ukrainian.

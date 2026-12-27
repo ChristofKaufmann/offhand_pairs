@@ -28,6 +28,14 @@ The mod needs the `mcl_inventory` and `mcl_formspec` mods of Mineclonia and Voxe
 - `offhand_pairs.get_stack(player, pair)` returns the offhand item of pair 1 (odd hotbar slots) or 2 (even slots).
 - `offhand_pairs.get_active(player)` returns the pair whose item is in the game's offhand slot.
 
+## Translations
+
+The files `locale/offhand_pairs.<language>.tr` translate the mod's description (`mod.conf`) and the tooltip of the swap button. Luanti 5.9 and later shows the translated description in the content list of the main menu, and ContentDB on the package page.
+
+The left side of each line must match the English text exactly. When `description` in `mod.conf` changes, change it in every file as well. Keep translated descriptions within 200 characters; ContentDB cuts off the rest.
+
+Corrections and further languages are very welcome: the translations other than German have not been checked by native speakers.
+
 ## Tests
 
 `tests/run.sh <gameid> [display]` runs the scenarios in a real Luanti client in a virtual X display (needs `luanti`, `Xvfb`, `xdotool` and ImageMagick), e.g. `tests/run.sh mineclonia` or `tests/run.sh mineclone2`. With `CREATIVE=true`, it runs them in creative mode and checks the creative inventory page. It prints a result per scenario and the place of the log and the screenshots.

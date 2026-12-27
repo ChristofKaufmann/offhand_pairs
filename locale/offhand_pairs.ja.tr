@@ -1,0 +1,3 @@
+# textdomain: offhand_pairs
+A second offhand slot for Mineclonia and VoxeLibre: odd hotbar slots go with the first offhand item, even slots with the second, e.g. pickaxe and torch, sword and shield.=MinecloniaとVoxeLibreに2つ目のオフハンドスロットを追加します。ホットバーの奇数スロットでは1つ目、偶数スロットでは2つ目のオフハンドアイテムを使います（例：ツルハシと松明、剣と盾）。
+Swap the two offhand items=2つのオフハンドアイテムを入れ替える
