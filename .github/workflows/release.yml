@@ -16,7 +16,7 @@ concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       AUTHOR: ChristofKaufmann
       TAG: ${{ github.ref_name }}
@@ -77,29 +77,26 @@ jobs:
             echo "::error::ContentDB refused the release: $(head -c 500 <<< "$response" | tr '\n' ' ')"
             exit 1
           fi
-          # ContentDB checks the zip file in the background; wait for the result
-          task=$(jq -r '.task' <<< "$response")
-          case $task in http*) ;; *) task=$CONTENTDB_URL$task ;; esac
+          # ContentDB checks the zip file in the background and lists the release
+          # once it is accepted. The page of the task (/tasks/...) would tell more,
+          # but its bot protection blocks GitHub's servers.
+          id=$(jq -r '.release.id' <<< "$response")
           last=
-          for _ in $(seq 60); do
+          for _ in $(seq 12); do
             sleep "${POLL_SECONDS:-10}"
-            result=$(curl -sS --max-time 30 -w '\n%{http_code}' -H "Accept: application/json" "$task") || continue
+            result=$(curl -sS --max-time 30 -w '\n%{http_code}' -H "Accept: application/json" \
+              "$CONTENTDB_URL/api/packages/$AUTHOR/$MOD/releases/") || continue
             code=${result##*$'\n'}
             result=${result%$'\n'*}
-            status=$(jq -r '.status' <<< "$result" 2> /dev/null) || status="no JSON: $(head -c 200 <<< "$result" | tr '\n' ' ')"
-            if [ "$code $status" != "$last" ]; then
-              last="$code $status"
-              echo "$(date -u +%T) HTTP $last"
+            listed=$(jq --argjson id "$id" 'any(.[]; .id == $id)' <<< "$result" 2> /dev/null) || listed="no JSON: $(head -c 200 <<< "$result" | tr '\n' ' ')"
+            if [ "$code $listed" != "$last" ]; then
+              last="$code $listed"
+              echo "$(date -u +%T) HTTP $code, release $id listed: $listed"
             fi
-            case $status in
-              SUCCESS)
-                echo "Published: $CONTENTDB_URL/packages/$AUTHOR/$MOD/"
-                exit 0 ;;
-              FAILURE)
-                echo "::error::ContentDB rejected the zip file: $(jq -r '.error' <<< "$result")"
-                exit 1 ;;
-            esac
+            if [ "$listed" = true ]; then
+              echo "Published: $CONTENTDB_URL/packages/$AUTHOR/$MOD/"
+              exit 0
+            fi
           done
-          # do not run the workflow again in this case: the release exists on ContentDB
-          echo "::error::No result from ContentDB after 10 minutes. The release may still be accepted, see $CONTENTDB_URL/packages/$AUTHOR/$MOD/ and $task"
+          echo "::error::Release $id is not listed on ContentDB after 2 minutes. If the zip file was rejected, the reason is in your notifications on ContentDB. See $CONTENTDB_URL/packages/$AUTHOR/$MOD/releases/"
           exit 1
