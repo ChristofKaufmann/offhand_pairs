@@ -2,7 +2,7 @@
 
 Notable changes to this mod, newest first. Versions follow [Semantic Versioning](https://semver.org/) and are tagged in Git as `vX.Y.Z`.
 
-## Unreleased
+## 1.0.0 – 2026-12-27
 
 First release.
 
