@@ -26,6 +26,8 @@ Notes for agents working on this mod. README.md is an overview for players, CONT
 - Both games have `mcl_death_drop.register_dropped_list(inv, listname, drop)`; `offhand` is registered there by the games, `offhand2` by the mod.
 - `mcl_inventory.update_inventory_formspec(player)` exists in both games and rebuilds the survival or creative formspec; the games call it when the offhand slot changes, the mod after a switch and after inventory actions on `offhand2`.
 - VoxeLibre does not place items from the offhand slot (its `mcl_offhand` is only the HUD slot); that is VoxeLibre's business, not this mod's.
+- Sharp Inventory (release of December 2026, `survival.lua`) moves Advancements, Help and Player settings to x = 5.325, y = 0.325, 1.575 and 2.825 (1.1 × 1.1), unless its setting `sharp_inventory.relayout` is off. The row at y = 4.075 then holds Gear (6.575), Sharp Map's button (7.825, only with that mod), sort now (9.075) and auto-sort (10.325). `make_room_sharp_inventory` matches the buttons by position and field name. The Gear button has the same field as Mineclonia's tab button (`tab_sharp_gear`), so removing it loses nothing; the pattern includes the position to keep the tab button.
+- Unified Inventory does not work in Mineclonia: it loads, but Mineclonia's inventory is shown (tested in December 2026), and it has no armor or offhand slots.
 
 ## Testing
 

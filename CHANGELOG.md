@@ -2,6 +2,10 @@
 
 Notable changes to this mod, newest first. Versions follow [Semantic Versioning](https://semver.org/) and are tagged in Git as `vX.Y.Z`.
 
+## Unreleased
+
+- Works together with [Sharp Inventory](https://content.luanti.org/packages/Legacy_Tall_grass/sharp_inventory/) (Mineclonia): its buttons no longer cover the second offhand slot.
+
 ## 1.0.0 – 2026-12-27
 
 First release.

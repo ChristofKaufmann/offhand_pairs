@@ -21,6 +21,8 @@ Bug reports and pull requests are welcome. Please add user-facing changes to [CH
 
 Everything in the game (shields, light, the offhand HUD slot, using the offhand item) uses the item in the game's offhand inventory list. The mod keeps the item in use there and the other one in an extra list, `offhand2`, and swaps the two when the selection changes between an odd and an even slot (or when only the other slot holds an item). The inventory shows the two lists the other way round while the second item is in use, so that each item stays in its place.
 
+[Sharp Inventory](https://content.luanti.org/packages/Legacy_Tall_grass/sharp_inventory/), an optional dependency, puts three buttons above the game's offhand slot, where the second slot goes. The mod moves Help and Player settings to the row below the craft grid and leaves out the Gear button there, because the Gear tab at the top opens the same page. If Sharp Map is installed too, its button takes one place in that row; Help then stays in the column and shares the top with Advancements, both smaller. If the buttons are not found at the expected places, nothing is moved.
+
 The mod needs the `mcl_inventory` and `mcl_formspec` mods of Mineclonia and VoxeLibre (game ID `mineclone2`).
 
 ## API

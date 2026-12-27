@@ -106,11 +106,43 @@ local function replace_plain(s, old, new)
 	return s:sub(1, i - 1) .. new .. s:sub(j + 1)
 end
 
+-- Sharp Inventory moves three of Mineclonia's buttons into a column above the
+-- offhand slot, where the second slot and the swap button go. This moves Help
+-- and Player settings on to the row below the craft grid. Their first place
+-- there holds a Gear button, which is left out: the Gear tab at the top does
+-- the same. The second place holds the Map button if Sharp Map is installed;
+-- Help then shares the top of the column with Advancements, both smaller.
+local function make_room_sharp_inventory(fs)
+	local function button_at(x, y, field)
+		return ("image_button%%[%s,%s;1%%.1,1%%.1(;[^;%%]]*;%s;[^%%]]*%%])"):format(x, y, field)
+	end
+	local settings = button_at("5%.325", "2%.825", "__mcl_player_settings")
+	local help = button_at("5%.325", "1%.575", "__mcl_doc")
+	local advancements = button_at("5%.325", "0%.325", "__mcl_achievements")
+	if not (fs:find(settings) and fs:find(help) and fs:find(advancements)) then
+		return fs -- another tab, the column is switched off or has changed
+	end
+	fs = fs:gsub(button_at("6%.575", "4%.075", "tab_sharp_gear"), "")
+	if fs:find("image_button[7.825,4.075;", 1, true) then
+		fs = fs:gsub(advancements, "image_button[5.45,0.325;0.85,0.85%1")
+		fs = fs:gsub(help, "image_button[5.45,1.225;0.85,0.85%1")
+		fs = fs:gsub(settings, "image_button[6.575,4.075;1.1,1.1%1")
+	else
+		fs = fs:gsub(help, "image_button[6.575,4.075;1.1,1.1%1")
+		fs = fs:gsub(settings, "image_button[7.825,4.075;1.1,1.1%1")
+	end
+	return fs
+end
+local has_sharp_inventory = core.get_modpath("sharp_inventory") ~= nil
+
 -- Adds the second slot to every formspec that shows the game's offhand slot
 -- (survival inventory, creative inventory page): above it if there is room,
 -- else to its left. While pair 2 is active, the game's slot shows "offhand2"
 -- and the new one "offhand", so that each item stays in its place.
 local function patch_formspec(player, fs)
+	if has_sharp_inventory then
+		fs = make_room_sharp_inventory(fs)
+	end
 	local _, e, x, y = fs:find("list%[current_player;offhand;([%d%.]+),([%d%.]+);1,1;?0?%]")
 	if not e then
 		return fs
