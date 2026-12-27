@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the colored lines from hotbar slots to offhand slots onto the raw
-screenshots of tests/screenshots.sh and crops them.
+screenshots of tests/screenshots.sh, crops them and saves them as WebP.
 
 Usage: draw_lines.py <raw dir> <output dir>
 
@@ -38,12 +38,17 @@ def frame(x0, y0, x1, y1, color):
             f'<rect {rect} stroke="{color}" stroke-width="8"/>')
 
 
-def render(raw, name, shapes, crop):
+LOSSY = ["-quality", "90", "-define", "webp:method=6", "-define", "webp:use-sharp-yuv=true"]
+# smaller than lossy for images with large flat areas
+LOSSLESS = ["-quality", "100", "-define", "webp:lossless=true", "-define", "webp:method=6"]
+
+
+def render(raw, name, shapes, crop, compression):
     svg, overlay = OUT / f"{name}.svg", OUT / f"{name}-overlay.png"
     svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440">' + "".join(shapes) + "</svg>")
     subprocess.run(["rsvg-convert", svg, "-o", overlay], check=True)
     subprocess.run(["convert", RAW / raw, overlay, "-composite", "-crop", crop, "+repage", "-strip",
-                    OUT / f"{name}.png"], check=True)
+                    *compression, OUT / f"{name}.webp"], check=True)
     svg.unlink()
     overlay.unlink()
 
@@ -60,7 +65,7 @@ for x in centers[1::2]:
     shapes.append(line(f"M{x},{top} C{x},930 1361,1040 1361,740 L1361,330 C1361,262 1281,255 1281,306", ORANGE))
 shapes += [arrowhead(1279, 688, TEAL, True), arrowhead(1281, 332, ORANGE, False)]
 shapes += [dot(x, top, c) for x, c in zip(centers, colors)]
-render("inventory.png", "inventory-mineclonia", shapes, "1388x1290+588+74")
+render("inventory.png", "inventory-mineclonia", shapes, "1388x1290+588+74", LOSSLESS)
 
 # Hotbar: an arc from the selected slot to the offhand slot on the left
 offhand, top = 640, 1319
@@ -72,4 +77,4 @@ for raw, name, x, color, height in (("slot1.png", "slot1-mineclonia", 831, TEAL,
         arrowhead(offhand, top - 2, color, False),
         dot(x, top - 4, color),
     ]
-    render(raw, name, shapes, "1420x840+570+600")
+    render(raw, name, shapes, "1420x840+570+600", LOSSY)

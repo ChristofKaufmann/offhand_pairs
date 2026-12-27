@@ -4,11 +4,11 @@
 
 A Luanti mod for Mineclonia and VoxeLibre that adds a second offhand slot. Odd hotbar slots (1, 3, 5, 7, 9) go with the first offhand item, even slots (2, 4, 6, 8) with the second one, so the offhand item changes with the hotbar slot you select. For example, put a pickaxe in slot 1 and torches in the first offhand slot, a sword in slot 2 and a shield in the second offhand slot: selecting the pickaxe gives you the torches, selecting the sword the shield.
 
-<img src="screenshots/inventory-mineclonia.png" width="560" alt="Inventory with two offhand slots: teal lines lead from hotbar slots 1 and 3 (pickaxe, carrots) to the first offhand slot with torches, orange lines from slots 2 and 4 (sword, bow) to the second one with a shield">
+<img src="screenshots/inventory-mineclonia.webp" width="560" alt="Inventory with two offhand slots: teal lines lead from hotbar slots 1 and 3 (pickaxe, carrots) to the first offhand slot with torches, orange lines from slots 2 and 4 (sword, bow) to the second one with a shield">
 
 | Slot 1 selected: pickaxe and torches | Slot 2 selected: sword and shield |
 | --- | --- |
-| ![Player with pickaxe and torch, a teal line leads from hotbar slot 1 to the offhand slot](screenshots/slot1-mineclonia.png) | ![Player with sword and shield, an orange line leads from hotbar slot 2 to the offhand slot](screenshots/slot2-mineclonia.png) |
+| ![Player with pickaxe and torch, a teal line leads from hotbar slot 1 to the offhand slot](screenshots/slot1-mineclonia.webp) | ![Player with sword and shield, an orange line leads from hotbar slot 2 to the offhand slot](screenshots/slot2-mineclonia.webp) |
 
 ## Overview
 
