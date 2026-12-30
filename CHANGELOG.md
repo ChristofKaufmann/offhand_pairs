@@ -2,6 +2,10 @@
 
 Notable changes to this mod, newest first. Versions follow [Semantic Versioning](https://semver.org/) and are tagged in Git as `vX.Y.Z`.
 
+## 1.0.2 – 2026-12-30
+
+- The frame around the two offhand slots is less prominent and suits the dark theme of Sharp Inventory.
+
 ## 1.0.1 – 2026-12-29
 
 - Works together with [Sharp Inventory](https://content.luanti.org/packages/Legacy_Tall_grass/sharp_inventory/) (Mineclonia): its buttons no longer cover the second offhand slot.
