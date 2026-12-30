@@ -25,8 +25,9 @@ Works with Mineclonia and VoxeLibre, in survival and creative mode. Tested with 
 
 ## Goes well with
 
-- [Deluxe Lighting](https://content.luanti.org/packages/HenryZellie/deluxe_lighting/) (Mineclonia): a torch in the offhand lights up your surroundings, so you can mine with light and switch to sword and shield for a fight. VoxeLibre has this light built in.
 - [Sharp Inventory](https://content.luanti.org/packages/Legacy_Tall_grass/sharp_inventory/) (Mineclonia): sorts your inventory and chests. Offhand Pairs moves some of its buttons to make room for the second slot; the Gear page is opened with the tab at the top.
+- [Light Works](https://content.luanti.org/packages/Legacy_Tall_grass/light_works/) (Mineclonia): a torch in the offhand lights up your surroundings, so you can mine with light and switch to sword and shield for a fight. VoxeLibre has this light built in.
+- [Deluxe Lighting](https://content.luanti.org/packages/HenryZellie/deluxe_lighting/) (Mineclonia): alternative torch light mod.
 
 ## Installation
 
