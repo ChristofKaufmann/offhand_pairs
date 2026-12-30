@@ -30,11 +30,20 @@ local ARROW_H = "[combine:96x64:0,0=" .. ARROW .. "\\^[transformFX:32,0=" .. ARR
 local ARROW_V = "[combine:64x96:0,0=" .. ARROW .. "\\^[transformR90:0,32=" .. ARROW .. "\\^[transformR270"
 local HOVERED, PRESSED = "^[multiply:#b0b0b0", "^[multiply:#808080"
 
+local has_sharp_inventory = core.get_modpath("sharp_inventory") ~= nil
+local dark_theme = has_sharp_inventory and core.settings:get_bool("sharp_inventory.theme", true)
+
 -- 9-slice frame with a transparent middle: a dark outer and a light inner
--- line, like the bevels of the game's slots
+-- line, like the bevels of the game's slots. Both are translucent to blend in
+-- with the background, the light one more so in Sharp Inventory's dark theme,
+-- where it would stand out. The pieces must not overlap, or the corners would
+-- come out stronger.
+local DARK, LIGHT = "#00000080", dark_theme and "#FFFFFF50" or "#FFFFFF90"
 local FRAME = "[fill:8x8:#00000000"
-	.. "^[fill:8x1:0,0:#474747^[fill:8x1:0,7:#474747^[fill:1x8:0,0:#474747^[fill:1x8:7,0:#474747"
-	.. "^[fill:6x1:1,1:#ffffff^[fill:6x1:1,6:#ffffff^[fill:1x6:1,1:#ffffff^[fill:1x6:6,1:#ffffff"
+	.. "^[fill:8x1:0,0:" .. DARK .. "^[fill:8x1:0,7:" .. DARK
+	.. "^[fill:1x6:0,1:" .. DARK .. "^[fill:1x6:7,1:" .. DARK
+	.. "^[fill:6x1:1,1:" .. LIGHT .. "^[fill:6x1:1,6:" .. LIGHT
+	.. "^[fill:1x4:1,2:" .. LIGHT .. "^[fill:1x4:6,2:" .. LIGHT
 
 local active = {} -- player name -> 1 or 2: the pair whose item is in "offhand"
 
@@ -133,7 +142,6 @@ local function make_room_sharp_inventory(fs)
 	end
 	return fs
 end
-local has_sharp_inventory = core.get_modpath("sharp_inventory") ~= nil
 
 -- Adds the second slot to every formspec that shows the game's offhand slot
 -- (survival inventory, creative inventory page): above it if there is room,
